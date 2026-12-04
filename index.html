@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D12">
+<title>Operación Sobremesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: comedia de sobremesa: un misterio de mentira con los jefes de protagonistas
+   IDEA: el tablón del detective con los 5 CEOs; cada prueba tacha a uno con un motivo ridículo
+   PICTURE: el tablón de sospechosos arriba, que se va llenando de sellos de DESCARTADO
+   COLOUR and TYPE: medianoche #0F1A2B y carbón, champán #D8B76A, cian #22D3EE, verde Performanze; Inter, JetBrains Mono, Caveat en notas
+   LAYOUT: móvil primero, cabecera fija con grupo, rol y reloj, una prueba por pantalla */
+:root{color-scheme:dark;--bg:#0B0D12;--panel:#121B2C;--panel2:#16223A;--line:#24324D;--ink:#EEF2F8;--mute:#9AA8BF;--gold:#D8B76A;--cyan:#22D3EE;--green:#00D180;--bad:#FF7A6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1000px 520px at 85% -10%,#1A2A4A 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hdr{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr .in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.g{color:var(--gold);border-color:#5A4B2A;background:#1E1A10}.tag.c{color:var(--cyan);border-color:#164E5A;background:#0B2129}
+.timer{margin-left:auto;font:700 24px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.timer.low{color:var(--bad)}
+.wrap{max-width:620px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-right)) max(44px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:14px}
+.eyebrow{font:700 12px "JetBrains Mono",monospace;color:var(--cyan);margin:0 0 6px}
+.h2{font-size:25px;font-weight:800}
+.lead{color:#C3CDDC;margin:10px 0 0;font-size:15.5px}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--gold);color:#0B0D12;font-weight:800}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.inp{width:100%;min-height:50px;font:700 18px "JetBrains Mono",monospace;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0A1020;color:var(--ink);letter-spacing:normal}
+.inp::placeholder{color:#5F6F89;letter-spacing:normal}
+.inp:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.lock{display:flex;gap:10px;align-items:flex-start;background:#1E1A10;border:1px solid #5A4B2A;color:#F1DDA8;border-radius:12px;padding:12px;font-size:14px;margin-top:12px}
+.msg{min-height:22px;font-weight:700;margin-top:10px;font-size:15px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--green)}
+.hint{margin-top:10px;background:#2A2414;color:#F1DDA8;border-radius:12px;padding:10px 12px;font-size:14.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+
+<header class="hdr" id="hdr" hidden><div class="in"><span class="tag g" id="hg">Grupo 1</span><span class="tag c" id="hr">Analista</span><span class="timer" id="clock">20:00</span></div></header>
+
+<main class="wrap">
+<style>
+.hero{padding:16px 2px 4px}
+.hero .co{font:700 12px "JetBrains Mono",monospace;display:flex;gap:8px;flex-wrap:wrap;color:var(--mute)}
+.hero .co b{color:var(--gold)}.hero .co i{font-style:normal;color:var(--cyan)}
+.hero h1{font-size:clamp(40px,12vw,58px);font-weight:800;letter-spacing:-.02em;margin-top:10px}
+.hero h1 span{display:block;color:var(--gold)}
+.hero .sub{font-size:18px;color:var(--cyan);font-weight:700;margin-top:6px}
+.hero p{color:#C3CDDC;margin:12px 0 0}
+.grid5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{min-height:56px;border-radius:12px;border:1px solid var(--line);background:#0A1020;color:var(--ink);font-weight:800;font-size:18px}
+.pick[aria-pressed=true]{background:var(--gold);color:#0B0D12;border-color:var(--gold)}
+.role{text-align:center;padding:14px;border-radius:14px;border:1px solid var(--line);background:#0A1020;color:var(--ink);min-height:64px}
+.sus5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:16px;text-align:center;font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.2}.sus5 b{display:grid;place-items:center;width:100%;max-width:60px;aspect-ratio:1;margin:0 auto 4px;border-radius:50%;color:#0B0D12;font-size:17px}
+.how{margin:12px 0 0;padding-left:20px;display:grid;gap:10px;color:#C3CDDC;font-size:15px}.how b{color:var(--ink)}
+.role b{display:block;font-size:16px}.role small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.role[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 8px}
+</style>
+<section id="start">
+<div id="intro">
+<div class="hero">
+<div class="co"><b>THE KEY TALENT</b>×<i>PERFORMANZE</i>· COMIDA DE NAVIDAD</div>
+<h1>Operación <span>Sobremesa</span></h1>
+<div class="sub">¿Quién se ha llevado el turrón?</div>
+<p>Hace un rato, mientras servían los cafés, ha desaparecido el turrón de la mesa de los jefes… y dentro de la caja iba el sobre con los premios de hoy.</p>
+<p>PanoramAI y el Agente de IA de Performanze lo tienen claro: el culpable es uno de estos 5 jefes. Todos dicen que no se movieron de la sobremesa. Todos mienten un poco.</p>
+</div>
+<div class="sus5" aria-label="Los 5 sospechosos"><div><b style="background:#D8B76A">JG</b>Javi Gracia</div><div><b style="background:#22D3EE">JU</b>Juan Gracia</div><div><b style="background:#A78BFA">JL</b>José Luis Gugel</div><div><b style="background:#00D180">MP</b>Mathieu Palisson</div><div><b style="background:#FF7A6B">JC</b>Juan Castellano</div></div>
+<div class="panel" style="margin-top:16px">
+<p class="eyebrow">// VUESTRA MISIÓN</p><h2 class="h2">Averiguad quién ha sido… y por qué</h2>
+<ol class="how">
+<li><b>5 pruebas, una por sospechoso.</b> Cada una que resolváis revela su coartada: qué estaba haciendo y a qué hora.</li>
+<li><b>Un veredicto final.</b> Con todas las coartadas, señalad al culpable y demostrad por qué ha sido él.</li>
+<li><b>Un solo Capitán por mesa</b> escribe las respuestas. El resto, como Analistas, veis las pruebas en vuestro móvil y ayudáis a pensar.</li>
+<li><b>20 minutos.</b> Cada respuesta fallada suma 1 minuto. Las pistas también cuestan: la primera, 1 minuto; la segunda, 5.</li>
+</ol>
+<p class="lead">Gana la mesa que lo resuelva en menos tiempo.</p>
+<button class="btn" id="tosetup" type="button" style="width:100%;margin-top:14px">Entendido, ¡vamos!</button>
+</div>
+</div>
+<div id="setup" hidden>
+<div class="panel" style="margin-top:8px">
+<p class="eyebrow">// ¿QUIÉNES SOIS?</p><h2 class="h2">Elegid vuestro grupo</h2>
+<span class="lbl">Grupo</span><div class="grid5" id="gpick"></div>
+<span class="lbl">Vuestro rol</span>
+<div class="grid2" id="rpick">
+<button class="role" data-r="an" aria-pressed="false" type="button"><b>Analista</b></button>
+<button class="role" data-r="cap" aria-pressed="false" type="button"><b>Capitán</b></button>
+</div>
+<div id="pinbox" hidden><p class="lead" id="capname" style="margin-top:14px"></p><label class="lbl" for="pin">PIN del Capitán</label><input class="inp" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div>
+<p class="msg" id="smsg" role="status"></p>
+<button class="btn" id="enter" type="button" style="width:100%;margin-top:6px" disabled>Empezar a investigar</button>
+<button class="btn alt" id="toback" type="button" style="width:100%;margin-top:8px">← Volver a la misión</button>
+</div>
+</div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.sus{position:relative;text-align:center;font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.2}
+.sus .av{width:100%;aspect-ratio:1;max-width:64px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#0B0D12;border:3px solid var(--line)}
+.sus.now .av{border-color:var(--gold);box-shadow:0 0 0 4px rgba(216,183,106,.25)}
+.sus.out .av{filter:grayscale(1) brightness(.55)}
+.sus.out::after{content:"DESCARTADO";position:absolute;top:22%;left:50%;transform:translateX(-50%) rotate(-14deg);font:800 9px "JetBrains Mono",monospace;color:var(--bad);border:2px solid var(--bad);border-radius:4px;padding:1px 3px;background:rgba(11,13,18,.85);white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.steps button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 14px "JetBrains Mono",monospace}
+.steps button[aria-current=step]{background:var(--gold);color:#0B0D12;border-color:var(--gold)}
+.steps button.done{color:var(--green);border-color:#0F5A3C}
+.steps button:disabled{opacity:.35}
+.safe{display:flex;gap:6px;align-items:center;justify-content:center;margin:0 0 12px;font:700 13px "JetBrains Mono",monospace;color:var(--mute)}
+.safe b{width:34px;height:40px;border-radius:8px;display:grid;place-items:center;background:#05070B;border:1px solid var(--line);color:var(--gold);font-size:20px}
+.emoji{font-size:42px;text-align:center;letter-spacing:.06em;line-height:1.3;background:#0A1020;border:1px dashed var(--line);border-radius:14px;padding:14px 8px;margin-top:12px}
+.wa{background:#0B2129;border-radius:14px 14px 14px 4px;padding:10px 12px;margin-top:12px}
+.wa .who{display:block;font:700 12px "JetBrains Mono",monospace;color:var(--cyan)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0A1020;color:var(--ink);padding:10px 14px;font-size:15px}
+.opts button:disabled{opacity:.55}
+.simon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.simon button{min-height:84px;font-size:14px!important;border-radius:16px;border:0;color:#0B0D12;font-weight:800;font-size:16px;opacity:.5;transition:opacity .12s,transform .12s}
+.simon button.lit{opacity:1;transform:scale(1.05)}
+.lvl{text-align:center;font-weight:700;color:var(--mute);margin-top:8px;font-size:14px}
+.dark{position:relative;height:340px;border-radius:16px;background:#030406;overflow:hidden;touch-action:none;user-select:none;margin-top:12px}
+.dark .wall{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:#14301F;color:#F4F1EA;font-family:Caveat,cursive;font-size:24px;line-height:1.2;-webkit-mask:radial-gradient(circle 64px at var(--x,-200px) var(--y,-200px),#000 50%,transparent 100%);mask:radial-gradient(circle 64px at var(--x,-200px) var(--y,-200px),#000 50%,transparent 100%)}
+.dark .tip{position:absolute;inset:auto 0 10px;text-align:center;color:#6B7A92;font-size:13px}
+.note{background:#FFF27A;color:#2A2410;font-family:Caveat,cursive;font-size:24px;line-height:1.3;padding:16px;border-radius:4px;transform:rotate(-1.2deg);box-shadow:0 6px 14px rgba(0,0,0,.35);margin:14px 4px}
+.chat{display:grid;gap:6px;margin-top:12px}.chat p{margin:0;max-width:92%;background:#0A1020;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:14px}.chat p.me{background:#0B2129;border-color:#164E5A}.chat b{display:block;font:700 11px "JetBrains Mono",monospace;color:var(--cyan)}
+.ticket{margin-top:12px;background:#F4F1EA;color:#1A1A1A;font:500 14px/1.6 "JetBrains Mono",monospace;padding:14px;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.part{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}.part.ok .q{color:var(--green)}
+.q{font-weight:700;margin:12px 0 0;font-size:16px}
+.dark .wall span{position:absolute;white-space:nowrap}
+.unl{margin-top:10px;background:#1E1A10;border:1px solid #5A4B2A;color:#F1DDA8;border-radius:12px;padding:12px;font-size:14.5px}.unl b{display:block;margin-top:4px;font:800 22px "JetBrains Mono",monospace;color:var(--gold);letter-spacing:.08em}
+.res{margin-top:12px;background:#0E2B20;border:1px solid #0F5A3C;border-radius:14px;padding:14px;color:#C9F5DF}
+.res b{color:var(--green)}
+.res .dg{display:inline-grid;place-items:center;width:30px;height:34px;margin-left:6px;border-radius:6px;background:#05070B;color:var(--gold);font:700 18px "JetBrains Mono",monospace;vertical-align:middle}
+</style>
+<section id="game" hidden></section>
+
+<style>
+.cert{position:relative;text-align:center;border-radius:22px;padding:26px 18px;background:linear-gradient(160deg,#1B2540,#0B0D12 60%);border:1px solid #5A4B2A;box-shadow:0 0 0 6px #0B0D12,0 0 0 7px #5A4B2A}
+.seal{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#F3DFA6,#B08D3E);color:#0B0D12;font-weight:800;font-size:30px}
+.cert h2{font-size:30px;color:var(--gold)}
+.cert .t{font:700 clamp(44px,14vw,64px) "JetBrains Mono",monospace;margin:10px 0 4px}
+.cert p{color:#C9D3E0;margin:8px auto;max-width:30em;font-size:15px}
+.badge{display:inline-block;margin:6px 4px 0;padding:6px 12px;border-radius:99px;font-weight:800;font-size:13px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-16px;width:7px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<section id="win" hidden></section>
+
+<p style="text-align:center;margin-top:20px"><button class="btn alt" id="reset" type="button" style="font-size:13px;min-height:40px">Salir y reiniciar este móvil</button></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PINS={1:'4827',2:'1593',3:'6048',4:'7316',5:'2951',6:'8364'};
+const CAPS={1:'Sofía Bolant Gómez',2:'Irene Sanz',3:'Clara Bozal',4:'María Martínez',5:'Daniel López Rodríguez',6:'Borja Oliver'};
+const DUR=20*60000;
+const SUS=[['Javi Gracia','JG','#D8B76A'],['Juan Gracia','JU','#22D3EE'],['José Luis Gugel','JL','#A78BFA'],['Mathieu Palisson','MP','#00D180'],['Juan Castellano','JC','#FF7A6B']];
+const P=[
+ {s:0,t:'El WhatsApp de Javi',i:'Javi jura que no se levantó de la mesa en toda la sobremesa. Pero el grupo de WhatsApp de la comida dice otra cosa.',
+  body:'<div class="chat"><p><b>Irene · 16:02</b>¿Alguien ha visto mi chaqueta? 🙈</p><p><b>José Luis · 16:04</b>Empiezo el discurso, guardad los móviles 🙏</p><p><b>Juan Gracia · 16:08</b>Quien quiera café, que me avise, estoy en la cafetera ☕</p><p class="me"><b>Javi Gracia · 16:12</b><span style="font-size:30px;letter-spacing:.05em">🧾 ➕ 💳 ➕ 😱 ➕ 🏃‍♂️💨</span></p><p><b>Mathieu · 16:13</b>😇</p></div>',
+  parts:[
+   {q:'¿Qué estaba haciendo Javi a las 16:12?',type:'text',k:['pag','cuenta','factura','ticket','abon'],ph:'Escribidlo con vuestras palabras'},
+   {pre:'<div class="ticket">RESTAURANTE · MESA 2<br>Comida de empresa TKT × Performanze<br>Comensales: 62 · TOTAL: 2.604,00 €<br>──────────────<br>OPERACIÓN APROBADA · 16:12:47<br>Cód. autorización:<br><b style="font-size:17px">17·1·7·1·4·16 / 17·16·19 / 10·1·23·9</b></div>',q:'En el bolsillo de Javi está el ticket del datáfono. ¿Qué dice el código de autorización?',type:'text',all:['pagad','javi'],ph:'Lo que pone el código'}
+  ],out:'El datáfono lo confirma: «PAGADO POR JAVI» a las 16:12. Estuvo en la barra pagando 2.604 €, con cara de susto. Lo que hizo después… solo lo cuentan sus emojis.',h:['En el chat, leed el mensaje de Javi como si fuera un jeroglífico. Y en el datáfono: ningún número pasa de 27… y el abecedario español tiene 27 letras.','Javi estaba pagando la cuenta. En el código, cada número es una letra del abecedario español, con Ñ: 1 = A, 2 = B… El 17 es una P.']},
+ {s:1,t:'La cafetera de Juan',i:'Juan dice que se pasó la sobremesa haciendo cafés. El Agente de IA de Performanze ha recuperado el historial de la cafetera: si sois capaces de repetirlo, su coartada se sostiene.',
+  parts:[
+   {q:'Repetid los pedidos en el mismo orden. Son 5 rondas, cada una con un café más, y la cafetera va cada vez más rápido. Si falláis, la cafetera se reinicia y volvéis a la ronda 1.',type:'simon'},
+   {pre:'<div class="ticket">COMANDA · MESA DE LOS JEFES<br>5 cafés: solo · cortado · con leche · descafeinado · carajillo<br>Para: Javi · José Luis · Mathieu · Castellano · Juan<br>──────────────<br>Notas de Juan en la servilleta:<br>1. El primero en recibir su café fue el que iba a dar el discurso.<br>2. El carajillo salió el último: ese me lo reservé yo.<br>3. José Luis lo quiere con leche, pero solo un poquito.<br>4. El descafeinado salió justo después del cortado.<br>5. Castellano pidió algo «para no dormirse»… pero sin cafeína.<br>6. Javi no quiere ni una gota de leche.<br>7. A Mathieu se lo serví justo después que a Javi.</div>',q:'¿Qué café tomó Mathieu y en qué turno se lo sirvieron?',type:'text',all:['conleche'],any:['4','cuart'],ph:'Café y turno (ej.: solo, 2º)'}
+  ],out:'Juan estuvo sin moverse de la cafetera de 15:55 a 16:40: 5 cafés para los jefes y muchos más para el resto, carajillo incluido.',h:['En la cafetera, repartíos: uno mira y canta los cafés, otro pulsa. En la comanda, haced una tabla con persona, café y turno, y empezad por las notas que dan un dato seguro.','José Luis va en el turno 1 con un cortado y Juan en el 5 con el carajillo. El descafeinado es de Castellano y sale justo después del cortado… y Mathieu va justo detrás de Javi.']},
+ {s:2,t:'El discurso de José Luis',i:'José Luis dice que estuvo toda la sobremesa en la tarima con su discurso. Para demostrarlo, dejó el lema escrito en la pizarra del reservado… pero justo entonces se fue la luz. Usad el dedo como linterna y recorred la pizarra entera.',
+  parts:[
+   {type:'dark',pre:'<div class="note" style="text-align:center;font-size:22px">«Mi discurso, en cuatro palabras ★» — J. L.</div>',q:'¿Cuál era el lema del discurso de José Luis?',all:['talento','datos','unid'],ph:'Las cuatro palabras'}
+  ],out:'«Talento y datos unidos»: José Luis estuvo en la tarima de 16:05 a 16:41, sin parar de hablar. Hay decenas de testigos… algunos dormidos.',h:['No todas las palabras cuentan, y no todas las que lo parecen tampoco: fijaos bien en el símbolo de la nota.','Solo valen las estrellas rellenas ★, no las vacías ☆. Leídas de arriba abajo, la primera es TALENTO.']},
+ {s:4,t:'La nota de Juan Castellano',i:'Juan Castellano no contesta al móvil. En su silla ha dejado esta nota. PanoramAI, que analiza cómo escribe la gente, dice que en ella esconde dónde está de verdad.',
+  body:'<div class="note">Sigo por aquí, no os preocupéis.<br>Increíble el cordero, por cierto.<br>Estoy un poco lleno, la verdad.<br>Solo cierro los ojos un momento.<br>Tranquilos, que os escucho.<br>Ahora mismo vuelvo a la mesa.<br><span style="font-size:20px">P. D.:</span><br>Buscadme si tardo mucho, ¿eh?<br>A lo mejor me quedo un ratito.<br>Ñam, qué bien he comido.<br>Os quiero. No me despertéis.</div>',
+  parts:[{q:'¿Qué está haciendo Juan en realidad, y dónde?',type:'text',all:[['siesta','durm','dormi','roncand'],['bano','aseo','lavabo','wc','servicio']],ph:'Qué hace y dónde'}],
+  out:'Lo han encontrado echándose la siesta en el baño del reservado: entró a las 16:00 y no lo despertaron hasta las 16:45. Ronquidos confirmados por medio restaurante.',h:['No leáis lo que dice la nota: mirad cómo está escrita. Y no os paréis en la P. D.','Juntad la primera letra de cada línea, de arriba abajo, también las de después de la P. D.: S, I, E… B, A…']},
+ {s:3,t:'La adivinanza de Mathieu',i:'Mathieu Palisson se niega a contar dónde estaba. Se cruza de brazos y sonríe: «Mi coartada está en esta adivinanza. Si la resolvéis, sabréis dónde estuve».',
+  body:'<div class="note" style="text-align:center">Detengo el tiempo sin tocar un reloj.<br>Junto a todos, aunque nunca hablo.<br>Cuanto más me miras, más viejo me hago,<br>pero tú cambias y yo me quedo igual.<br>Hay quien sale con los ojos cerrados<br>y quien me repite «otra, otra».<br>¿Qué soy?</div>',
+  parts:[{q:'¿Qué es?',type:'text',k:['foto','selfi','retrato','instantanea','imagen'],ph:'Vuestra respuesta'}],
+  out:'Mathieu estuvo de 16:13 a 16:25 en el photocall con todo el equipo de TKT, haciendo la foto de grupo. Tardaron 12 minutos porque siempre había alguien con los ojos cerrados. Hay 37 fotos que lo demuestran.',h:['Pensad en algo que se hace en todas las comidas de empresa con el equipo entero… y que luego acaba en LinkedIn.','Es una foto: la de grupo, en la que siempre sale alguien con los ojos cerrados.']},
+ {s:null,t:'El veredicto',i:'El camarero lo tiene claro: a las 16:13, cuando recogió las tazas, el turrón seguía en la mesa de los jefes. A las 16:20 ya no estaba. Repasad las coartadas de las pruebas anteriores (podéis volver a ellas con los números de arriba) y señalad al culpable. Cada acusación falsa suma 1 minuto.',
+  parts:[{q:'¿Quién se ha llevado el turrón?',type:'accuse'},{q:'«¿Y por qué estáis tan seguros?», pregunta el camarero. Elegid el motivo que lo demuestra (si falláis, +1 min):',type:'choice',o:['Porque pagó 2.604 € y quería compensarlo con algo.','Porque es el único sin coartada entre las 16:13 y las 16:20: pagó a las 16:12 y salió corriendo.','Porque su WhatsApp en emojis era muy sospechoso.','Porque fue el primero en levantarse de la mesa.'],a:1,pen:60}],out:'',h:['El robo fue entre las 16:13 y las 16:20. Repasad qué hacía cada uno exactamente en ese rato.','Juan, José Luis, Castellano y Mathieu tienen a alguien que los vio de 16:13 a 16:20. Hay uno que a las 16:12 salió corriendo…']}
+];
+const COF=[['Solo','#D8B76A',330],['Cortado','#22D3EE',392],['Con leche','#F4F1EA',440],['Descafeinado','#00D180',523],['Carajillo','#FF7A6B',587],['Americano','#A78BFA',660]];
+const FAIL=['Frío, frío…','Eso no cuadra. Otra vez.','El turrón sigue sin aparecer.','Casi. Bueno, no.','Mathieu sonríe desde su silla…'];
+const blank=()=>({g:0,role:'',start:0,pen:0,done:0,step:0,part:0,cv:0,view:0,seq:null,hl:{},unl:0});
+let S=blank();try{const x=JSON.parse(localStorage.getItem('sobremesa2')||'null');if(x)S={...blank(),...x}}catch(e){}
+const save=()=>{try{localStorage.setItem('sobremesa2',JSON.stringify(S))}catch(e){}};
+const cap=()=>S.role==='cap';
+const used=()=>((S.done||Date.now())-S.start)+S.pen*1000;
+const mmss=ms=>{const n=ms<0,t=Math.floor(Math.abs(ms)/1000);return(n?'-':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const human=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+'m '+String(t%60).padStart(2,'0')+'s'};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+let actx;const beep=(f=520,d=.12)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.14,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const lockMsg='<div class="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><strong>Modo Lectura:</strong> debatid en la mesa. Solo el Capitán puede enviar la respuesta oficial.</span></div>';
+const WALL='<span style="left:6%;top:6%">★ TALENTO</span><span style="left:72%;top:4%">café</span><span style="left:30%;top:21%">☆ bonus</span><span style="left:80%;top:26%">★ Y</span><span style="left:4%;top:38%">turrón</span><span style="left:86%;top:40%">KPI</span><span style="left:44%;top:47%">★ DATOS</span><span style="left:14%;top:61%">☆ siesta</span><span style="left:70%;top:63%">excel</span><span style="left:30%;top:77%">★ UNIDOS</span><span style="left:4%;top:88%">☆ brindis</span><span style="left:62%;top:88%">☆ ÉXITO</span>';
+let tick;
+function clock(){const f=()=>{const l=DUR-used();$('#clock').textContent=mmss(l);$('#clock').classList.toggle('low',l<4*60000)};clearInterval(tick);f();if(!S.done)tick=setInterval(f,500)}
+function view(){
+ const ing=S.g&&S.role;$('#start').hidden=!!ing;$('#reset').parentElement.hidden=!ing;$('#game').hidden=true;$('#win').hidden=true;
+ if(!ing){$('#hdr').hidden=true;return}
+ $('#hdr').hidden=false;$('#hg').textContent='Grupo '+S.g;$('#hr').textContent=S.org?'Organizadora':cap()?'Capitán · '+CAPS[S.g].split(' ')[0]:'Analista';clock();
+ if(S.done){$('#win').hidden=false;return win()}
+ $('#game').hidden=false;game();
+}
+function partUI(p,pi,j,live){
+ const x=p.parts[j],dis=live&&cap()?'':' disabled';let h=x.pre||'';
+ if(x.type==='dark')h+=`<div class="dark" id="dark"><div class="wall">${WALL}</div><span class="tip">Pasad el dedo para alumbrar</span></div>`;
+ h+=`<p class="q">${x.q}</p>`;
+ if(x.type==='text'||x.type==='dark')h+=`<form class="row frm"><label for="a${j}" style="position:absolute;left:-9999px">Respuesta</label><input class="inp" id="a${j}" autocomplete="off" placeholder="${x.ph}"${x.num?' inputmode="numeric"':''} style="flex:1 1 180px"${dis}><button class="btn"${dis}>Comprobar</button></form>`;
+ if(x.type==='choice')h+=`<div class="opts">${x.o.map((o,i)=>`<button type="button" data-i="${i}"${dis}>${o}</button>`).join('')}</div>`;
+ if(x.type==='simon')h+=`<div class="simon" id="simon">${COF.map((c,i)=>`<button type="button" data-i="${i}" style="background:${c[1]}">${c[0]}</button>`).join('')}</div><p class="lvl" id="lvl">Ronda 1 de 5</p><div class="row"><button class="btn" type="button" id="play" style="flex:1">Ver pedidos</button></div>`;
+ if(x.type==='accuse')h+=`<div class="opts">${SUS.map((q,i)=>`<button type="button" data-i="${i}"${dis}><b style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;margin-right:8px;background:${q[2]};color:#0B0D12;font-size:12px">${q[1]}</b>${q[0]}</button>`).join('')}</div>`;
+ if(x.type==='code')h+=`<form class="row frm"><label for="a${j}" style="position:absolute;left:-9999px">Código</label><input class="inp" id="a${j}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" style="flex:1 1 160px;font-size:26px;letter-spacing:.3em;text-align:center"${dis}><button class="btn"${dis}>Abrir caja</button></form>`;
+ return `<div class="part" data-j="${j}">${h}</div>`;
+}
+const UNL=['DATAFONO','CORTADO','TARIMA','COJIN','PHOTOCALL'];
+const hintsHtml=(p,v)=>{const l=cap()?(S.hl[v]||0):0;return p.h.slice(0,l).map((t,i)=>`<div class="hint"><strong>Pista ${i+1}${i?' (la clara)':''}:</strong> ${t}</div>`).join('')};
+const hintBtn=v=>{if(!cap())return `<div class="row"><button class="btn alt" type="button" disabled>Pistas: solo el Capitán</button></div>`;const l=S.hl[v]||0;return `<div class="row"><button class="btn alt" type="button" id="hint"${l>=2?' disabled':''}>${l===0?'Pedir pista 1 (+1 min)':l===1?'Pedir pista 2, más clara (+5 min)':'Sin más pistas'}</button></div>`};
+function game(){
+ const v=cap()?Math.min(S.cv??S.step,S.step):Math.min(S.view,S.unl),p=P[v];
+ const outS=new Set();
+ const go=i=>{S.cv=i;save();game();window.scrollTo(0,0)};
+ const done=cap()&&S.step>v,cur=cap()&&S.step===v;
+ const shown=cap()?(done?p.parts.length:S.part+1):p.parts.length;
+ let partsHtml='';
+ for(let j=0;j<shown&&!done;j++){const solved=cur&&j<S.part;partsHtml+=solved?`<div class="part ok"><p class="q">✓ ${p.parts[j].q}</p></div>`+(p.parts[j].pre&&false?'':''):partUI(p,v,j,true)}
+ $('#game').innerHTML=`<div class="board" aria-label="Tablón de sospechosos">${SUS.map((s,i)=>`<div class="sus${outS.has(i)?' out':''}${p.s===i?' now':''}"><div class="av" style="background:${s[2]}">${s[1]}</div>${s[0]}</div>`).join('')}</div>
+ <div class="steps">${P.map((x,i)=>`<button type="button" data-i="${i}" class="${cap()&&S.step>i?'done':''}"${i===v?' aria-current="step"':''}${(cap()?i>S.step:i>S.unl)?' disabled':''} aria-label="${i===5?'Veredicto':'Prueba '+(i+1)}">${i===5?'⚖':i+1}</button>`).join('')}</div>
+ <div class="panel" id="card"><p class="eyebrow">// ${p.s===null?'FINAL':'PRUEBA '+(v+1)+' DE 5 · '+SUS[p.s][0].toUpperCase()}</p><h2 class="h2">${p.t}</h2><p class="lead">${p.i}</p>${p.body||''}
+ ${done?`<div class="res"><b>✓ Coartada de ${SUS[p.s][0]}:</b> ${p.out}</div>${v<5?`<div class="unl">Decid en voz alta a vuestros analistas esta palabra para que desbloqueen ${v+2===6?'el veredicto':'la prueba '+(v+2)}: <b>${UNL[v]}</b></div>`:''}`:partsHtml+(cap()?'':lockMsg+(v===S.unl&&v<5?`<form class="row" id="uf"><label for="uw" class="lbl" style="width:100%;margin:6px 0 0">¿Vuestro capitán ya ha resuelto esta prueba? Escribid la palabra que le ha salido para pasar a la siguiente:</label><input class="inp" id="uw" autocomplete="off" placeholder="Palabra de desbloqueo" style="flex:1 1 170px"><button class="btn">Desbloquear</button></form>`:''))}
+ ${S.org&&!done?'<div class="row"><button class="btn" type="button" id="skip" style="flex:1;background:#FF7A6B">⏭ Saltar esta fase (modo organizadora)</button></div>':''}<p class="msg" id="msg" role="status"></p><div id="hb">${hintsHtml(p,v)}</div>
+ ${done?`<div class="row"><button class="btn" type="button" id="next" style="flex:1">${v===S.step-1?'Siguiente sospechoso →':'Volver a la prueba actual →'}</button></div>`:hintBtn(v)}</div>`;
+ $('#game').querySelector('.steps').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(cap())go(+b.dataset.i);else{S.view=+b.dataset.i;save();game();window.scrollTo(0,0)}};
+ if($('#next'))$('#next').onclick=()=>go(S.step);
+ if($('#skip'))$('#skip').onclick=()=>{const last=S.part>=p.parts.length-1;if(!last){S.part++;save();game();return}if(p.s===null){S.done=Date.now();save();view();window.scrollTo(0,0);return}S.step++;S.part=0;S.cv=v;S.seq=null;save();game()};
+ if($('#uf'))$('#uf').onsubmit=e=>{e.preventDefault();if(norm($('#uw').value)===norm(UNL[S.unl])){S.unl++;S.view=S.unl;save();beep(660);game();window.scrollTo(0,0)}else{$('#msg').className='msg bad';$('#msg').textContent='Esa no es la palabra. Preguntadle a vuestro capitán.'}};
+ if($('#hint'))$('#hint').onclick=()=>{const l=(S.hl[v]||0)+1;S.hl[v]=l;S.pen+=l===1?60:300;save();clock();game()};
+ if(done)return;
+ const bad=(t,pen)=>{beep(160,.25);if(cap()&&pen){S.pen+=pen;save();clock()}$('#msg').className='msg bad';$('#msg').textContent=(t||FAIL[Math.floor(Math.random()*FAIL.length)])+(cap()&&pen?` +${pen<60?pen+' s':(pen/60)+' min'}.`:'');const c=$('#card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')};
+ $$('#card .part:not(.ok)').forEach(el=>{
+  const j=+el.dataset.j,x=p.parts[j];
+  const ok=()=>{beep(660);setTimeout(()=>beep(880),120);
+   if(!cap()){$('#msg').className='msg ok';$('#msg').textContent='¡Eso es! Ahora que el Capitán lo meta en su móvil.';return}
+   if(j<p.parts.length-1){S.part=j+1;save();game();return}
+   if(x.type==='code'||p.s===null){S.done=Date.now();save();view();window.scrollTo(0,0);return}
+   S.step++;S.part=0;S.cv=v;S.seq=null;save();game()};
+  const f=el.querySelector('.frm');
+  if(f)f.onsubmit=e=>{e.preventDefault();const val=f.querySelector('input').value;
+   if(x.type==='code'){if(val.trim()===x.a)ok();else bad('La caja no se abre.',60);return}
+   const n=norm(val);const tk=val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9ñ]+/).filter(Boolean);if(tk.some(t=>['no','nunca','sin','ni','tampoco','jamas','nada'].includes(t))){bad(null,60);return}const hit=(x.a&&x.a.includes(n))||(x.k&&n&&x.k.some(k=>tk.some(t=>t.startsWith(k))))||(x.all&&n&&x.all.every(k=>Array.isArray(k)?k.some(z=>n.includes(z)):n.includes(k))&&(!x.any||x.any.some(k=>n.includes(k))));hit?ok():bad(null,60)};
+  const o=el.querySelector('.opts');if(o)o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(x.type==='accuse'){if(+b.dataset.i===0){ok()}else bad(SUS[+b.dataset.i][0]+' tiene coartada. Acusación falsa.',60);return}(+b.dataset.i===x.a?ok:bad)(x.pen?'Ese motivo no demuestra nada.':null,60)};
+  if(x.type==='dark'){const d=el.querySelector('#dark'),w=d.querySelector('.wall');const mv=e=>{const r=d.getBoundingClientRect();w.style.setProperty('--x',(e.clientX-r.left)+'px');w.style.setProperty('--y',(e.clientY-r.top)+'px');d.querySelector('.tip').hidden=true};d.addEventListener('pointermove',mv);d.addEventListener('pointerdown',mv)}
+  if(x.type==='simon')simon(ok,bad);
+ });
+}
+function simon(ok,bad){
+ if(!S.seq||S.seq.length<8){S.seq=Array.from({length:8},()=>Math.floor(Math.random()*6));save()}
+ const seq=S.seq,lens=[4,5,6,7,8],speed=[480,430,380,340,300];let lv=0,pos=0,busy=false;const btns=$$('#simon button');
+ const flash=(i,ms)=>new Promise(r=>{btns[i].classList.add('lit');beep(COF[i][2],ms/1000);setTimeout(()=>{btns[i].classList.remove('lit');setTimeout(r,110)},ms)});
+ const play=async()=>{if(busy)return;busy=true;pos=0;$('#msg').className='msg';$('#msg').textContent='Mirad los pedidos…';for(const i of seq.slice(0,lens[lv]))await flash(i,speed[lv]);busy=false;$('#msg').textContent='Vuestro turno.'};
+ $('#play').onclick=play;
+ $('#simon').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i;flash(i,180);
+  if(i!==seq[pos]){pos=0;lv=0;$('#lvl').textContent='Ronda 1 de 5';bad('¡Ese café no era! La cafetera se reinicia: vuelta a la ronda 1. Pulsad «Ver pedidos».');return}
+  pos++;if(pos===lens[lv]){lv++;pos=0;if(lv===lens.length)return ok();$('#lvl').textContent=`Ronda ${lv+1} de 5`;$('#msg').className='msg ok';$('#msg').textContent='¡Bien! Siguiente ronda, más rápida…';setTimeout(play,1000)}};
+}
+function win(){
+ const t=human(used()),txt=`Operación Sobremesa · Grupo ${S.g} · Caso resuelto en ${t}${S.pen?` (incluye ${Math.round(S.pen/60)} min de penalización)`:''}`;
+ $('#win').innerHTML=`<div class="cert"><div class="seal">JG</div><p class="eyebrow" style="color:var(--gold)">CASO CERRADO · CERTIFICADO DE MESA</p><h2>¡Fue Javi!</h2>
+ <p>Después de pagar 2.604 € de comida, Javi decidió que el turrón le correspondía. A las 16:12 salió corriendo 🏃‍♂️💨 y lo escondió… en la chaqueta de Irene, la que llevaba buscando desde las 16:02. El sobre de los premios sigue dentro, intacto… y ahora es vuestro.</p>
+ <div><span class="badge" style="background:var(--gold);color:#0B0D12">Grupo ${S.g}</span><span class="badge" style="background:#0B2129;color:var(--cyan)">${cap()?'Capitán · '+CAPS[S.g]:'Analista'}</span>${S.pen?`<span class="badge" style="background:#3A1C1A;color:var(--bad)">+${Math.round(S.pen/60)} min</span>`:''}</div>
+ <div class="t">${t}</div><p><strong style="color:var(--gold)">Enseñad esta pantalla a la organización para reclamar el premio.</strong></p>
+ <div class="row" style="justify-content:center"><button class="btn" id="copy" type="button">Copiar resultado</button></div><p class="msg" id="cpm" role="status"></p></div>`;
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpm').className='msg ok';$('#cpm').textContent='Copiado.'}catch(e){$('#cpm').className='msg';$('#cpm').textContent='Haced una captura de pantalla.'}};
+ if(!S.conf){S.conf=1;save();const c=document.createElement('div');c.className='conf';const cols=['#D8B76A','#F3DFA6','#22D3EE','#00D180','#EEF2F8'];c.innerHTML=Array.from({length:80},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*5)]};animation-duration:${2.4+Math.random()*2.6}s;animation-delay:${Math.random()*1.4}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}
+}
+let pg=0,pr='';
+$('#gpick').innerHTML=[1,2,3,4,5,6].map(g=>`<button class="pick" type="button" data-g="${g}" aria-pressed="false">${g}</button>`).join('');
+const ready=()=>{$('#enter').disabled=!(pg&&pr&&(pr==='an'||$('#pin').value.length===4));$('#capname').innerHTML=pg?`Capitán del Grupo ${pg}: <strong style="color:var(--gold)">${CAPS[pg]}</strong>. Solo puede entrar con su PIN.`:'Elegid primero vuestro grupo.'};
+$('#gpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;pg=+b.dataset.g;$$('#gpick button').forEach(x=>x.setAttribute('aria-pressed',x===b));ready()};
+$('#rpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;pr=b.dataset.r;$$('#rpick button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pinbox').hidden=pr!=='cap';ready();if(pr==='cap')$('#pin').focus()};
+$('#pin').oninput=ready;
+$('#tosetup').onclick=()=>{$('#intro').hidden=true;$('#setup').hidden=false;window.scrollTo(0,0)};
+$('#toback').onclick=()=>{$('#intro').hidden=false;$('#setup').hidden=true;window.scrollTo(0,0)};
+$('#enter').onclick=()=>{const org=pr==='cap'&&$('#pin').value==='2412';if(pr==='cap'&&!org&&$('#pin').value!==PINS[pg]){$('#smsg').className='msg bad';$('#smsg').textContent='PIN incorrecto: no es el PIN de '+CAPS[pg]+' (Grupo '+pg+'). Acceso denegado.';$('#pin').value='';ready();return}
+ S=blank();S.g=pg;S.role=pr;S.org=org;S.start=Date.now();save();beep(520);view();window.scrollTo(0,0)};
+let armed=false;$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='¿Seguro? Pulsa otra vez para salir';setTimeout(()=>{armed=false;$('#reset').textContent='Salir y reiniciar este móvil'},4000);return}
+ armed=false;clearInterval(tick);S=blank();save();pg=0;pr='';$$('#gpick button,#rpick button').forEach(x=>x.setAttribute('aria-pressed','false'));$('#pin').value='';$('#pinbox').hidden=true;$('#smsg').textContent='';ready();$('#intro').hidden=false;$('#setup').hidden=true;$('#reset').textContent='Salir y reiniciar este móvil';view()};
+view();
+}
+</script>
+</body>
+</html>
